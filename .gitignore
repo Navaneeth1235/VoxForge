@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual environments
+env/
+diarize_env/
+demucs_env/
+.venv/
+
+# VS Code
+.vscode/
+
+# Outputs / artifacts
+outputs/
+speakers_out/
+
