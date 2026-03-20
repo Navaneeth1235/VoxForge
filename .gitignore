@@ -17,4 +17,4 @@ demucs_env/
 # Outputs / artifacts
 outputs/
 speakers_out/
-
+*.wav
