@@ -9,7 +9,10 @@ __pycache__/
 env/
 diarize_env/
 demucs_env/
+openvoice_env/
 .venv/
+OpenVoice/
+xtts_train_env/
 
 # VS Code
 .vscode/

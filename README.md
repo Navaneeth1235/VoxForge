@@ -105,6 +105,148 @@ Note: Use **raw strings** or forward slashes to avoid `\v` escape issues.
 
 ---
 
+## Workflow Map
+
+```mermaid
+flowchart TD
+  A[MP4 Input] --> B[convert_mp4_to_wav.py]
+  B --> C[WAV Output]
+  C --> D[extract_single_voice.py (pyannote)]
+  D --> E[SPEAKER_*.wav]
+  E --> F[remove_background_music.py (Demucs)]
+  F --> G[vocals.wav]
+  G --> H[main.py XTTS inference]
+  H --> I[output.wav]
+  G --> J[local_tts_api.py]
+  J --> K[HTTP /tts returns WAV]
+  C --> L[transcribe_asr.py (faster-whisper)]
+  L --> M[.txt / .srt transcripts]
+  C --> N[XTTS fine-tune demo (optional)]
+  N --> O[GPT-encoder checkpoint]
+```
+
+---
+
+## Commands Used (Complete Session Reference)
+
+This section lists the commands we ran during the project so you can reproduce every step.
+
+### General
+```powershell
+Get-ChildItem
+Get-Content requirements.txt
+Get-Content main.py
+```
+
+### MP4 → WAV
+```powershell
+env\Scripts\python -m pip install moviepy
+env\Scripts\python -m pip install "moviepy==1.0.3"
+env\Scripts\python convert_mp4_to_wav.py "C:\Users\navuz\Videos\geto's curse.mp4"
+```
+
+### XTTS Inference (local)
+```powershell
+env\Scripts\python -m pip install "transformers<5"
+env\Scripts\python -m pip install "torch==2.5.1" "torchaudio==2.5.1"
+env\Scripts\python main.py
+```
+
+### XTTS Japanese support (tokenizer)
+```powershell
+env\Scripts\python -m pip install cutlet unidic-lite
+```
+
+### Speaker Diarization (pyannote)
+```powershell
+python -m venv diarize_env
+diarize_env\Scripts\activate
+pip install "pyannote.audio<3"
+pip install "huggingface-hub<0.22"
+$env:HUGGINGFACE_TOKEN="hf_..."
+python extract_single_voice.py --input "Kenny_s1.wav" --all --output_dir speakers_out
+python extract_single_voice.py --input "Kenny_s1.wav" --output "Kenny_s1_speaker.wav"
+python extract_single_voice.py --input "Kenny_s1.wav" --output "Kenny_s1_speaker.wav" --speaker SPEAKER_00
+```
+
+### XTTS Fine-tuning Demo (CPU-only)
+```powershell
+python -m venv xtts_train_env
+xtts_train_env\Scripts\activate
+pip install --upgrade pip
+pip install TTS
+pip install "transformers==4.36.2"
+pip install "gradio==3.50.2"
+python -m TTS.demos.xtts_ft_demo.xtts_demo
+```
+
+### Demucs (background music removal)
+```powershell
+python -m venv demucs_env
+demucs_env\Scripts\activate
+pip install --upgrade pip
+pip install demucs
+pip install torch==2.10.0 torchaudio==2.10.0 torchcodec==0.10.0 soundfile
+$env:TORCHAUDIO_USE_SOUNDFILE="1"
+demucs_env\Scripts\python remove_background_music.py --input "kenny_s1_with_bg.wav" --output_dir outputs
+```
+
+### FFmpeg (required for Demucs/TorchCodec)
+```powershell
+winget install Gyan.FFmpeg
+where ffmpeg
+Get-Item "C:\ffmpeg\ffmpeg-8.1-full_build.zip" | Select-Object FullName, Length
+Get-ChildItem "C:\ffmpeg" -Directory | Select-Object Name
+Get-ChildItem "C:\ffmpeg\ffmpeg-8.1-full_build\bin\ffmpeg.exe" -ErrorAction SilentlyContinue
+$env:Path += ";C:\ffmpeg\ffmpeg-8.1-full_build\bin"
+```
+
+### ASR / Transcription (faster-whisper)
+```powershell
+xtts_train_env\Scripts\python -m pip install faster-whisper
+xtts_train_env\Scripts\python transcribe_asr.py --input "outputs\htdemucs\New folder" --output_dir transcripts
+```
+
+### Local XTTS API
+```powershell
+env\Scripts\python -m pip install flask
+env\Scripts\python local_tts_api.py
+```
+
+Test the API:
+```powershell
+$body = @{ text = "こんにちは。これはテストです。"; language = "ja" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/tts" -Method Post -Body $body -ContentType "application/json" -OutFile "output.wav"
+```
+
+UTF‑8 safe request (recommended for Japanese):
+```powershell
+chcp 65001
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+$json = '{ "text": "こんにちは。これはテストです。", "language": "ja" }'
+$bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/tts" -Method Post -Body $bytes -ContentType "application/json; charset=utf-8" -OutFile "output.wav"
+```
+
+### Git Cleanup (remove WAVs from history)
+```powershell
+git rm --cached *.wav
+git commit -m "remove wavs from repo"
+git filter-repo --path-glob "*.wav" --invert-paths --force
+git remote add origin https://github.com/Navaneeth1235/VoxForge.git
+git push -u origin main --force
+```
+
+---
+
+## Concepts & Notes
+
+XTTS is used for **voice‑conditioned inference** (not full fine‑tuning in this pipeline).  
+Speaker diarization is handled by **pyannote.audio**, which detects who spoke when.  
+Demucs isolates **vocals** from mixed audio to reduce background music.  
+faster‑whisper performs **ASR** to create transcripts.  
+The local API keeps XTTS loaded and reuses a saved reference voice so you do **not** have to upload samples for each request.
+
 ## Key Issues Solved
 
 - **Transformers 5.x incompatibility with Coqui TTS**

@@ -72,6 +72,29 @@ This file summarizes everything we did and the issues we hit so far, in chronolo
 - Use the diarized `SPEAKER_*.wav` files as input to `remove_background_music.py`.
 - Then use the cleaned outputs to train/run the model in `main.py`.
 
+## 11) Added ASR transcription script
+- Added `transcribe_asr.py` (faster-whisper).
+- Purpose: generate `.txt` and `.srt` transcripts from audio.
+- Reminder: must run with the same env where `faster-whisper` is installed.
+
+## 12) XTTS fine-tuning demo setup (CPU-only)
+- Created `xtts_train_env`.
+- Installed TTS + dependencies.
+- Fixed `transformers` incompatibility by pinning to `transformers==4.36.2`.
+- Gradio demo needed `gradio==3.50.2`.
+- Patched `TTS/demos/xtts_ft_demo/xtts_demo.py` to add `demo.queue()` so the UI launches.
+- Demo running at local URL `http://127.0.0.1:5003` (avoid public share uploads).
+- UI upload of large files is flaky; local URL recommended.
+
+## 13) OpenVoice decision
+- User chose OpenVoice (inference-only voice cloning) because fine-tuning was too heavy.
+- Added `openvoice_tts.py` script (requires OpenVoice repo + checkpoints_v2 + MeloTTS).
+- OpenVoice is inference-only (no trainable model saved).
+
+## 14) XTTS inference fixes
+- `main.py` updated with raw string paths for `speaker_wav` to avoid `\v` escape issues.
+- XTTS inference now runs with `torch==2.5.1` to avoid PyTorch 2.6 weights_only error.
+
 ## Current state summary
 - `env` is now dependency-conflicted:
   - Torch/torchaudio and soundfile versions changed by pyannote installs.

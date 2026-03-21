@@ -1,0 +1,8 @@
+Running on local URL:  http://0.0.0.0:5003
+IMPORTANT: You are using gradio version 3.50.2, however version 4.44.1 is available, please upgrade.
+--------
+Running on public URL: https://83571a5320b9f8810c.gradio.live
+
+This share link expires in 72 hours. For free permanent hosting and GPU upgrades, run `gradio deploy` from Terminal to deploy to Spaces (https://huggingface.co/spaces)
+Keyboard interruption in main thread... closing server.
+Killing tunnel 0.0.0.0:5003 <> https://83571a5320b9f8810c.gradio.live
