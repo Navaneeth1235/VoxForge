@@ -109,20 +109,20 @@ Note: Use **raw strings** or forward slashes to avoid `\v` escape issues.
 
 ```mermaid
 flowchart TD
-  A[MP4 Input] --> B[convert_mp4_to_wav.py]
-  B --> C[WAV Output]
-  C --> D[extract_single_voice.py (pyannote)]
-  D --> E[SPEAKER_*.wav]
-  E --> F[remove_background_music.py (Demucs)]
-  F --> G[vocals.wav]
-  G --> H[main.py XTTS inference]
-  H --> I[output.wav]
-  G --> J[local_tts_api.py]
-  J --> K[HTTP /tts returns WAV]
-  C --> L[transcribe_asr.py (faster-whisper)]
-  L --> M[.txt / .srt transcripts]
-  C --> N[XTTS fine-tune demo (optional)]
-  N --> O[GPT-encoder checkpoint]
+  A["MP4 Input"] --> B["convert_mp4_to_wav.py"]
+  B --> C["WAV Output"]
+  C --> D["extract_single_voice.py (pyannote)"]
+  D --> E["Speaker WAVs"]
+  E --> F["remove_background_music.py (Demucs)"]
+  F --> G["vocals.wav"]
+  G --> H["main.py XTTS inference"]
+  H --> I["output.wav"]
+  G --> J["local_tts_api.py"]
+  J --> K["HTTP /tts returns WAV"]
+  C --> L["transcribe_asr.py (faster-whisper)"]
+  L --> M[".txt / .srt transcripts"]
+  C --> N["XTTS fine-tune demo (optional)"]
+  N --> O["GPT-encoder checkpoint"]
 ```
 
 ---
